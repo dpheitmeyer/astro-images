@@ -6,9 +6,20 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:ui": "vitest --ui",
+    "cy:open": "cypress open",
+    "cy:run": "cypress run"
   },
   "dependencies": {
-    "astro": "^5.15.5"
+    "astro": "^5.15.5",
+    "image-size": "^2.0.2"
+  },
+  "devDependencies": {
+    "cypress": "^15.7.0",
+    "html-validate": "^10.4.0",
+    "vitest": "^4.0.10"
   }
 }

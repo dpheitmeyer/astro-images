@@ -1,0 +1,56 @@
+---
+import Layout from '../layouts/Layout.astro';
+// Inside your Astro component frontmatter (or better yet, a data fetching function)
+import { Image } from 'astro:assets';
+import sizeOf from 'image-size'; // Library to read dimensions
+import fetch from 'node-fetch';
+/* node-fetch is used instead of regular fetch because node-fetch 
+   can have a response.buffer methood, which sizeOf needs to read the first
+   bit of the response of the image which has the size metadata */
+
+const remoteUrl = 'https://www.nps.gov/common/uploads/structured_data/3C7D5920-1DD8-B71B-0B83F012ED802CEA.jpg';
+
+// --- Function to get dimensions ---
+async function getRemoteImageDimensions(url) {
+  try {
+    // 1. Fetch only the necessary bytes (e.g., first 100kb is usually enough for metadata)
+    const response = await fetch(url);
+    const buffer = await response.buffer();
+    
+    // 2. Use image-size to read the dimensions from the buffer
+    const dimensions = sizeOf(buffer);
+    
+    return { 
+        src: url, 
+        width: dimensions.width, 
+        height: dimensions.height 
+    };
+  } catch (error) {
+    console.error(`Failed to get dimensions for ${url}:`, error);
+    return null; // Return null or handle the failure
+  }
+}
+
+// 3. Get the data
+const imageData = await getRemoteImageDimensions(remoteUrl);
+console.log(imageData);
+---
+
+<Layout title="Single Remote Image">
+	<h1>Remote Images</h1>
+
+  <h2>Single Remote Image</h2>
+  {imageData && (
+  <Image 
+    src={imageData.src} 
+    alt="Remote Image" 
+    widths={[1320, 1200, 1080, 975, 875, 790, 710, 640, 570, 515, 460, 415, 370, 335, 300]}
+    format="webp"
+    sizes="(max-width: 1200px) 80vw,  1000px"
+    width={imageData.width}   
+    height={imageData.height} 
+    layout="constrained"
+  />
+)}
+<!-- ^^ dimensions width height are necessary for browser to know aspect ratio -->
+</Layout>

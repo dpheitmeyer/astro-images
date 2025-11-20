@@ -1,0 +1,105 @@
+---
+import Layout from '../layouts/Layout.astro';
+// Inside your Astro component frontmatter (or better yet, a data fetching function)
+import { Image } from 'astro:assets';
+
+/* node-fetch is used instead of regular fetch because node-fetch 
+   can have a response.buffer methood, which sizeOf needs to read the first
+   bit of the response of the image which has the size metadata */
+import sizeOf from 'image-size'; // Library to read dimensions
+import fetch from 'node-fetch';
+
+/* could also get these images from JSON or an API call, but they are hardcoded as an array here 
+  to illustrate */
+const imageUrls = [
+           "https://www.nps.gov/common/uploads/structured_data/3C7D5920-1DD8-B71B-0B83F012ED802CEA.jpg"
+          , "https://www.nps.gov/common/uploads/structured_data/3C7D2FBB-1DD8-B71B-0BED99731011CFCE.jpg"
+          , "https://www.nps.gov/common/uploads/structured_data/3C7D383B-1DD8-B71B-0BEC4A4D6BDF7CAD.jpg"
+          , "https://www.nps.gov/common/uploads/structured_data/3C7D334F-1DD8-B71B-0B108C7771F4E854.jpg"
+          , "https://www.nps.gov/common/uploads/structured_data/3C7D3BD3-1DD8-B71B-0BB607F9BAAE1271.jpg"
+          , "https://www.nps.gov/common/uploads/structured_data/3C7D573E-1DD8-B71B-0B5C0DF5BB91D043.jpg"
+          , "https://www.nps.gov/common/uploads/structured_data/3C7D5AB4-1DD8-B71B-0BF91CF45345ED16.jpg"
+          , "https://www.nps.gov/common/uploads/structured_data/3C7D610A-1DD8-B71B-0BEF676112007818.jpg"
+          , "https://www.nps.gov/common/uploads/structured_data/3C7D8903-1DD8-B71B-0BA8669AEEF74379.jpg"
+          , "https://www.nps.gov/common/uploads/structured_data/3C7D95DD-1DD8-B71B-0BC4FA19BD72F0EC.jpg"
+          , "https://www.nps.gov/common/uploads/structured_data/8A729E5B-B263-9C49-7AD4C4B8E70064E0.jpg"
+          , "https://www.nps.gov/common/uploads/structured_data/8A869F85-FB2E-5EAF-11367EB2DB75963D.jpg"
+          , "https://www.nps.gov/common/uploads/structured_data/8A902498-9D11-D06D-E352C073E3E85A58.jpg"
+          , "https://www.nps.gov/common/uploads/structured_data/8AB8F1A3-D1A0-A6FB-E8E5CAA8B2937264.jpeg"
+]
+
+// --- Function to get dimensions ---
+async function getRemoteImageDimensions(url) {
+  try {
+    // 1. Fetch only the necessary bytes (e.g., first 100kb is usually enough for metadata)
+    const response = await fetch(url);
+    const buffer = await response.buffer();
+    
+    // 2. Use image-size to read the dimensions from the buffer
+    const dimensions = sizeOf(buffer);
+    
+    return { 
+        src: url, 
+        width: dimensions.width, 
+        height: dimensions.height 
+    };
+  } catch (error) {
+    console.error(`Failed to get dimensions for ${url}:`, error);
+    return null; // Return null or handle the failure
+  }
+}
+
+// 3. Get the data
+console.log(imageUrls);
+
+// Promise.all - https://devdocs.io/javascript/global_objects/promise/all
+const imagesData = await Promise.all(
+  imageUrls.map(async (url) => await getRemoteImageDimensions(url))
+)
+console.log(imagesData);
+---
+
+<Layout title="Array of Remote Images">
+	<h1>Remote Images</h1>
+  <h2>Array of Remote Images</h2>
+  <div class="image-gallery">
+{
+  imagesData.map((imageData) => {
+  
+  return <Image 
+    src={imageData.src} 
+    alt="Remote Image" 
+    widths={[400, 440, 484, 532, 585, 643, 707, 777, 854, 939, 1032, 1135, 1248, 1372, 1509]}
+    format="webp"
+    sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, (max-width: 1280px) 33vw, 25vw"
+    width={imageData.width}  
+    height={imageData.height} 
+    layout="constrained"
+  />})
+  
+}
+</div>
+
+
+</Layout>
+<style>
+.image-gallery { --gallery-columns: 1; display: grid; gap: 1rem; grid-template-columns: repeat(var(--gallery-columns), 1fr);}
+
+
+@media screen and (width >= 48rem) {
+  .image-gallery {
+    --gallery-columns: 2;
+  }
+}
+@media screen and (width >= 64rem) {
+  .image-gallery {
+    --gallery-columns: 3;
+  }
+}
+@media screen and (width >= 80rem) {
+  .image-gallery {
+    --gallery-columns: 4;
+  }
+}
+
+</style>
