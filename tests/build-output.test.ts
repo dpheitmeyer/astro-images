@@ -6,7 +6,7 @@ import { HtmlValidate } from "html-validate";
 // Configuration - adjust these for your project
 const DIST_DIR = "dist/";
 const EXPECTED_HTML_FILES = {
-  min: 3, // Minimum expected HTML files
+  min: 5, // Minimum expected HTML files
   max: 100, // Maximum expected (catches runaway generation)
 };
 
@@ -38,6 +38,9 @@ async function findHtmlFiles(dir: string): Promise<string[]> {
     const entries = await readdir(currentDir, { withFileTypes: true });
 
     for (const entry of entries) {
+
+
+      
       const fullPath = join(currentDir, entry.name);
 
       if (entry.isDirectory()) {
