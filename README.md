@@ -1,43 +1,27 @@
-# Astro Starter Kit: Minimal
+# Astro and Images Component | Plus vitest and cypress!
 
-```sh
-npm create astro@latest -- --template minimal
+## Use Astro Image component for responsive images
+
+This illustrates how the Astro image component can be used to produce different sizes and formats of images, as well as creating the `srcset` attribute for responsive images.
+
+Plus, we see the Astro image component being used for local images as well as images retrieved via URL.
+
+## vitest
+
+Check out `tests/` for some basic tests for the website.  These tests are general in nature and can likely be applied to most websites.
+
+```npm run test```
+
+## cypress
+
+Check out `cypress/e2e/homepage.cy.ts` for basic tests on the homepage that are tested in a browser with cypress.
+
+To run cypress, start the astro web server and then in a different terminal, start cypress:
+
+```
+npm run build
+npm run preview
 ```
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
-
-## 🚀 Project Structure
-
-Inside of your Astro project, you'll see the following folders and files:
-
-```text
-/
-├── public/
-├── src/
-│   └── pages/
-│       └── index.astro
-└── package.json
-```
-
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
-
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
-
-Any static assets, like images, can be placed in the `public/` directory.
-
-## 🧞 Commands
-
-All commands are run from the root of the project, from a terminal:
-
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+And cypress:
+```npm run cy:open```
